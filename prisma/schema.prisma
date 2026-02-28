@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id       Int       @id @default(autoincrement())
+  email    String    @unique
+  name     String?
+  password String
+  role     String    @default("USER") // ADMIN atau USER
+  bookings Booking[]
+}
+
+model Trip {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String    @db.Text
+  price       Float
+  quota       Int
+  startDate   DateTime
+  endDate     DateTime
+  imageUrl    String?
+  bookings    Booking[]
+  createdAt   DateTime  @default(now())
+}
+
+model Booking {
+  id          Int      @id @default(autoincrement())
+  user        User     @relation(fields: [userId], references: [id])
+  userId      Int
+  trip        Trip     @relation(fields: [tripId], references: [id])
+  tripId      Int
+  totalPerson Int
+  totalPrice  Float
+  status      String   @default("PENDING") // PENDING, PAID, CANCELED
+  createdAt   DateTime @default(now())
+}
